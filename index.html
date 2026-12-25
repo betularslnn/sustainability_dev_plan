@@ -99,7 +99,19 @@ body::before{background:#103B5B}
 header{--ink:#fff;--mut:#D9D0C7;--p:#fff;--ac:#F0A070;--sf:transparent;--ln:#ffffff59;color:#fff;background:#103B5B;margin-bottom:12px;padding-bottom:24px;box-shadow:0 0 0 100vmax #103B5B;clip-path:inset(0 -100vmax)}
 header .bk:hover{background:#ffffff1f}
 #chips button.on{color:var(--ink)}
- 
+/* HAFTALIK HEDEFLER */
+#wk{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:16px;margin:20px 0 16px}
+#wk h2{margin:0;font-size:1.4rem}
+.wh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:8px}.wh span{color:var(--mut);font-size:.92rem}.wh b{margin-left:auto}
+#wk ul{list-style:none;margin:12px 0;padding:0}
+#wk li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--ln)}
+#wk li>input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--p)}
+#wk li>div{flex:1;min-width:0;overflow-wrap:anywhere}#wk li small{display:block;color:var(--mut)}#wk li a{color:inherit;text-underline-offset:3px}
+#wk li.ok>div{color:var(--mut);text-decoration-color:var(--ln)}#wk li .bk{flex:none}
+.wd{flex:none;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:2px solid var(--p);color:var(--sf);font-size:13px;line-height:17px;text-align:center}.ok .wd{background:var(--p)}
+.wa{display:flex;flex-wrap:wrap;gap:8px}.wa select{flex:1 1 230px;min-width:0;max-width:100%;font:inherit;font-size:.95rem;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink)}
+#wk p{margin:8px 0;color:var(--mut)}#wk summary{cursor:pointer;margin-top:12px;color:var(--mut)}#wk details li{justify-content:space-between}
+.bk.on{background:var(--pt);border-color:var(--p);font-weight:600} 
 </style>
 </head>
 <body>
@@ -333,6 +345,58 @@ window.getLocal=()=>st;
 /*window.applyRemote=o=>{st=o;try{localStorage.setItem("sgp1",JSON.stringify(st))}catch(_){}render()};*/
 window.applyRemote=o=>{st=o;try{localStorage.setItem("sgp1",JSON.stringify(st))}catch(_){}const a=document.activeElement;if(!(a&&a.closest&&a.closest("#v")&&a.type!="checkbox"))render()};
 render();
+/* ===== HAFTALIK HEDEFLER ===== */
+const DERS=["Döngüsel ekonominin mantığı", "Geri dönüşüm: malzeme malzeme", "Yeni geri dönüşüm teknolojileri", "İşletmelerde döngüsel ekonomi", "Kurallar ve takvim: AB ve Türkiye", "Akıllı şehir nedir, ne değildir?", "Enerji ve su altyapısı", "Ulaşım, binalar ve yeşil altyapı", "Döngüsel şehirler ve dirençlilik", "İklim ve karbon ayak izi", "Yenilenebilir enerji", "Gıda ve sürdürülebilir tarım", "Doğa ve biyoçeşitlilik", "Tedarik zinciri ve yeşil lojistik", "Kurumsal ve sosyal sürdürülebilirlik", "Sürdürülebilir tasarım ve yeşil bilişim", "Plastik ve ambalaj", "Kâğıt, cam ve metal", "Elektronik atık ve bataryalar", "Tekstil ve moda", "Organik atık: kompost ve biyogaz", "İnşaat, yıkıntı ve tehlikeli atık"];
+/* Haftalar pazartesi başlar. Kayıt: w_YYYYAAGG_madde */
+const gunNo=t=>t.getFullYear()*1e4+(t.getMonth()+1)*100+t.getDate();
+function pzt(n){const t=new Date();t.setHours(12,0,0,0);t.setDate(t.getDate()-(t.getDay()+6)%7+n*7);return t}
+const wkKey=(n,id)=>"w_"+gunNo(pzt(n))+"_"+id;
+const hedefler=w=>Object.keys(st).filter(k=>k.startsWith("w_"+w+"_")&&st[k]).map(k=>k.slice(11));
+let okul={};
+function okulBirles(o){for(const k in o||{})if(Array.isArray(o[k])&&(!okul[k]||o[k][1]>okul[k][1]))okul[k]=o[k]}
+function okulYerel(){try{okulBirles(JSON.parse(localStorage.getItem("dongusel-okul-1")||"{}"))}catch(e){}}
+window.okulGel=o=>{okulBirles(o);hafta()};
+function hedef(id,son){
+ if(id[0]=="e"){const n=+id.slice(1),k=okul["d"+n],b=!!(k&&k[0]);return{id,ders:1,t:n+". ders: "+(DERS[n-1]||"Eğitim sitesi"),u:"egitim.html#ders-"+n,ok:b&&(!son||gunNo(new Date(k[1]))<=son)}}
+ const x=allItems().find(x=>x.k==id);return x&&{id,t:x.t,u:x.u,ok:!!st[id]&&(!son||!st["t_"+id]||st["t_"+id]<=son)};
+}
+const wkE=document.createElement("section");wkE.id="wk";$("header").after(wkE);
+let wkH="",wkA=false;
+function hafta(){
+ okulYerel();
+ const ad=t=>t.toLocaleDateString("tr-TR",{day:"numeric",month:"long"}),ara=n=>{const s=pzt(n);s.setDate(s.getDate()+6);return[ad(pzt(n))+" - "+ad(s),gunNo(s)]};
+ const L=hedefler(gunNo(pzt(0))).map(i=>hedef(i)).filter(Boolean),d=L.filter(x=>x.ok).length;
+ const kalan=hedefler(gunNo(pzt(-1))).map(i=>hedef(i)).filter(x=>x&&!x.ok&&!L.some(y=>y.id==x.id));
+ const gecmis=[...new Set(Object.keys(st).filter(k=>/^w_\d{8}_/.test(k)&&st[k]).map(k=>+k.slice(2,10)))].filter(w=>w<gunNo(pzt(0))).sort((a,b)=>b-a).slice(0,12);
+ let h=`<div class="wh"><h2>Bu hafta</h2><span>${ara(0)[0]}</span>${L.length?`<b>${d} / ${L.length} tamamlandı</b>`:""}</div>`;
+ h+=L.length?`<div class="bt"><div style="height:100%;background:var(--ac);width:${d/L.length*100}%"></div></div><ul>`+L.map(x=>{const u=x.u&&!x.ders&&!/^https?:/i.test(x.u)?"https://"+x.u:x.u;return `<li class="${x.ok?"ok":""}">${x.ders?`<span class="wd" role="img" aria-label="${x.ok?"Tamamlandı":"Tamamlanmadı"}">✓</span>`:`<input type="checkbox" data-wc="${x.id}" aria-label="${esc(x.t)}" ${x.ok?"checked":""}>`}<div>${u?`<a href="${esc(u)}"${x.ders?"":' target="_blank" rel="noopener"'}>${esc(x.t)}</a>`:esc(x.t)}${x.ders?`<small>${x.ok?"Eğitim sitesinde tamamlandı":"Dersi eğitim sitesinde tamamlayınca işaretlenir"}</small>`:""}</div><button type="button" class="bk sm" data-wk="${x.id}" aria-label="${esc(x.t)}, bu haftadan çıkar">Çıkar</button></li>`}).join("")+"</ul>"
+  :`<p>Bu hafta için hedefin yok. Listelerdeki “+ Bu haftaya” düğmesini kullan ya da aşağıdan bir ders seç.</p>`;
+ h+=`<div class="wa"><select id="wks" aria-label="Eğitim sitesinden ders ekle"><option value="">Eğitim sitesinden ders ekle</option>${DERS.map((t,i)=>L.some(x=>x.id=="e"+(i+1))?"":`<option value="e${i+1}">${i+1}. ${esc(t)}</option>`).join("")}</select>${kalan.length?`<button type="button" class="bk" data-wkal="${kalan.map(x=>x.id).join()}">Geçen haftadan kalan ${kalan.length} hedefi ekle</button>`:""}</div>`;
+ if(gecmis.length)h+=`<details${wkA?" open":""}><summary>Geçmiş haftalar</summary><ul>${gecmis.map(w=>{const s=new Date(w/1e4|0,(w/100|0)%100-1,w%100,12),e=new Date(s);e.setDate(e.getDate()+6);const g=hedefler(w).map(i=>hedef(i,gunNo(e))).filter(Boolean);return `<li><span>${ad(s)} - ${ad(e)}</span><b>${g.filter(x=>x.ok).length} / ${g.length}</b></li>`}).join("")}</ul></details>`;
+ if(h!=wkH){wkE.innerHTML=wkH=h;const D=wkE.querySelector("details");if(D)D.ontoggle=()=>{wkA=D.open}}
+}
+wkE.addEventListener("change",e=>{
+ const c=e.target.dataset.wc;
+ if(c){put(c,e.target.checked?1:0);put("t_"+c,e.target.checked?gunNo(new Date()):0);render()}
+ else if(e.target.id=="wks"&&e.target.value){put(wkKey(0,e.target.value),1);hafta()}
+});
+document.addEventListener("click",e=>{
+ const w=e.target.closest("[data-wk]"),k=e.target.closest("[data-wkal]");
+ if(w){e.preventDefault();const a=wkKey(0,w.dataset.wk);put(a,st[a]?0:1);render()}
+ else if(k){k.dataset.wkal.split(",").forEach(i=>put(wkKey(0,i),1));render()}
+});
+$("#v").addEventListener("change",e=>{const k=e.target.dataset.k;if(k){put("t_"+k,e.target.checked?gunNo(new Date()):0);hafta()}});
+/* Kartlara düğme, her çizimde panel */
+const rowEski=row;row=x=>rowEski(x).replace('<button type="button" class="bk sm" data-fav=',m=>{const v=st[wkKey(0,x.k)];return `<button type="button" class="bk sm ${v?"on":""}" data-wk="${x.k}">${v?"✓ Bu hafta":"+ Bu haftaya"}</button>`+m});
+const renderEski=render;render=()=>{renderEski();hafta()};
+/* Eğitim sitesi başka sekmede değişiklik yaparsa */
+addEventListener("storage",e=>{
+ if(e.key=="dongusel-okul-1")hafta();
+ if(e.key=="sgp1"&&e.newValue)try{st={...st,...JSON.parse(e.newValue)};render()}catch(_){}
+});
+addEventListener("pageshow",e=>{if(e.persisted)try{st={...st,...JSON.parse(localStorage.getItem("sgp1")||"{}")};render()}catch(_){}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)hafta()});
+/* ===== BİTTİ ===== */ 
 </script>
 
 <script type="module">
@@ -368,6 +432,7 @@ onAuthStateChanged(auth, user => {
   ref = doc(db, "users", user.uid);
   unsub = onSnapshot(ref, { includeMetadataChanges: true }, snap => {
     const rem = (snap.exists() && snap.data().progress) || {}, loc = window.getLocal();
+       if (window.okulGel) window.okulGel(snap.exists() && snap.data().okul);
     if (first) {
       first = false;
       const add = {};

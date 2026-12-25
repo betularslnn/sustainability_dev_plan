@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -92,6 +92,14 @@ footer{margin-top:24px;font-size:.85rem;color:var(--mut);max-width:70ch}
 .xb{font:inherit;font-size:.85rem;border:1px solid var(--ln);background:var(--sf);color:var(--ink);padding:4px 11px;border-radius:99px;cursor:pointer}
 .xb.on{border-color:var(--p);background:var(--pt);font-weight:600}
 @media(prefers-reduced-motion:reduce){#bar{transition:none}}
+
+/* EĞİTİM SİTESİYLE ORTAK RENKLER */
+:root{--bg:#EBE4DC;--sf:#F8F4EF;--ink:#3C2724;--mut:#5D4A45;--ln:#C9BCAE;--p:#103B5B;--pt:#D9D0C7;--ac:#A84A22;--ts:30%;--tl:89%}
+body::before{background:#103B5B}
+header{--ink:#fff;--mut:#D9D0C7;--p:#fff;--ac:#F0A070;--sf:transparent;--ln:#ffffff59;color:#fff;background:#103B5B;margin-bottom:12px;padding-bottom:24px;box-shadow:0 0 0 100vmax #103B5B;clip-path:inset(0 -100vmax)}
+header .bk:hover{background:#ffffff1f}
+#chips button.on{color:var(--ink)}
+ 
 </style>
 </head>
 <body>

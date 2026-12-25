@@ -344,7 +344,6 @@ $("#v").addEventListener("click",e=>{
 window.getLocal=()=>st;
 /*window.applyRemote=o=>{st=o;try{localStorage.setItem("sgp1",JSON.stringify(st))}catch(_){}render()};*/
 window.applyRemote=o=>{st=o;try{localStorage.setItem("sgp1",JSON.stringify(st))}catch(_){}const a=document.activeElement;if(!(a&&a.closest&&a.closest("#v")&&a.type!="checkbox"))render()};
-render();
 /* ===== HAFTALIK HEDEFLER ===== */
 const DERS=["Döngüsel ekonominin mantığı", "Geri dönüşüm: malzeme malzeme", "Yeni geri dönüşüm teknolojileri", "İşletmelerde döngüsel ekonomi", "Kurallar ve takvim: AB ve Türkiye", "Akıllı şehir nedir, ne değildir?", "Enerji ve su altyapısı", "Ulaşım, binalar ve yeşil altyapı", "Döngüsel şehirler ve dirençlilik", "İklim ve karbon ayak izi", "Yenilenebilir enerji", "Gıda ve sürdürülebilir tarım", "Doğa ve biyoçeşitlilik", "Tedarik zinciri ve yeşil lojistik", "Kurumsal ve sosyal sürdürülebilirlik", "Sürdürülebilir tasarım ve yeşil bilişim", "Plastik ve ambalaj", "Kâğıt, cam ve metal", "Elektronik atık ve bataryalar", "Tekstil ve moda", "Organik atık: kompost ve biyogaz", "İnşaat, yıkıntı ve tehlikeli atık"];
 /* Haftalar pazartesi başlar. Kayıt: w_YYYYAAGG_madde */
@@ -397,6 +396,7 @@ addEventListener("storage",e=>{
 addEventListener("pageshow",e=>{if(e.persisted)try{st={...st,...JSON.parse(localStorage.getItem("sgp1")||"{}")};render()}catch(_){}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)hafta()});
 /* ===== BİTTİ ===== */ 
+render();
 </script>
 
 <script type="module">
